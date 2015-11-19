@@ -2,7 +2,7 @@ Summary: Python module for GNU parted
 Name:    pyparted
 Epoch:   1
 Version: 3.9
-Release: 11%{?dist}
+Release: 13%{?dist}
 License: GPLv2+
 Group:   System Environment/Libraries
 URL:     http://fedorahosted.org/pyparted
@@ -16,6 +16,11 @@ Patch5: pyparted-3.9-aarch64.patch
 Patch6: Makefile_enable_coverage_for_testsuite.patch
 Patch7: 0001-Fix-some-tests-under-python-coverage-1057626.patch
 Patch8: 0001-support-ppc64le-in-pyparted.patch
+Patch9: 0004-Add-new-functions-to-extend-exception-handling.patch
+Patch10: 0005-PyInt_FromLong-doesn-t-exist-in-python3-so-always-us.patch
+Patch11: 0006-Remember-to-pass-the-arguments-to-the-exception-hand.patch
+Patch12: 0007-Put-new-_ped-constants-and-functions-into-the-parted.patch
+
 
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(id -u -n)
 BuildRequires: python-devel
@@ -42,6 +47,10 @@ partition tables.
 %endif
 %patch7 -p 1
 %patch8 -p 1
+%patch9 -p 1
+%patch10 -p 1
+%patch11 -p 1
+%patch12 -p 1
 
 %build
 make %{?_smp_mflags}
@@ -64,6 +73,14 @@ rm -rf %{buildroot}
 %{python_sitearch}/%{name}-%{version}-*.egg-info
 
 %changelog
+* Tue Jun 23 2015 David Cantrell <dcantrell@redhat.com> - 1:3.9-13
+- Rebuild
+  Resolves: rhbz#1188163
+
+* Thu Jun 11 2015 Brian C. Lane <bcl@redhat.com> - 1:3.9-12
+- Backport support for register_exn_handler (#1188163)
+  Related: rhbz#1188163
+
 * Tue Aug 19 2014 David Cantrell <dcantrell@redhat.com> - 1:3.9-11
 - Fix invalid rpm changelog entries
   Related: rhbz#1125656
