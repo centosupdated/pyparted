@@ -33,8 +33,8 @@
 Summary: Python module for GNU parted
 Name:    pyparted
 Epoch:   1
-Version: 3.11.7
-Release: 4%{?dist}
+Version: 3.12.0
+Release: 1%{?dist}
 License: GPLv2+
 URL:     https://github.com/dcantrell/pyparted
 
@@ -43,9 +43,14 @@ Source1: https://github.com/dcantrell/pyparted/releases/download/v%{version}/%{n
 Source2: keyring.gpg
 Source3: trustdb.gpg
 
+# Support new disk type features from parted 3.5:
+# https://bugzilla.redhat.com/show_bug.cgi?id=2098792
+# https://github.com/dcantrell/pyparted/issues/91
+Patch0:  pyparted-3.12.0-types.patch
+
 BuildRequires: make
 BuildRequires: gcc
-BuildRequires: parted-devel >= 3.3
+BuildRequires: parted-devel >= 3.5
 BuildRequires: pkgconfig
 BuildRequires: e2fsprogs
 BuildRequires: gnupg2
@@ -53,6 +58,7 @@ BuildRequires: gnupg2
 %if %{with python3}
 BuildRequires: python3-devel
 BuildRequires: python3-six
+BuildRequires: python3-setuptools
 %endif
 
 %if %{with python2}
@@ -92,6 +98,7 @@ partition tables. This package provides Python 3 bindings for parted.
 gpg --no-default-keyring --keyring %{SOURCE2} --trustdb-name %{SOURCE3} --verify %{SOURCE1} %{SOURCE0} || exit 1
 
 %setup -q
+%patch0 -p1
 
 %if %{with python3}
 everything=$(ls)
@@ -149,6 +156,12 @@ popd
 %endif
 
 %changelog
+* Tue Jun 21 2022 David Cantrell <dcantrell@redhat.com> - 1:3.12.0-1
+- Patch pyparted to handle PED_DISK_TYPE_PARTITION_TYPE_ID for the
+  msdos disk type and PED_DISK_TYPE_PARTITION_TYPE_UUID for the gpt
+  label
+  Resolves: rhbz#2103243
+
 * Tue Aug 10 2021 Mohan Boddu <mboddu@redhat.com> - 1:3.11.7-4
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
